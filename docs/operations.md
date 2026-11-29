@@ -17,6 +17,15 @@ uv run mud watch                    # live view; y / n approves agent proposals
 uv run mud stop
 ```
 
+## The co-pilot (`mud tui`)
+
+`uv run mud tui` (needs the `tui` extra: `uv sync --extra tui`, or `pip install "mudderd[tui]"`) shows the
+session in one window: status bar (room, exits, HP/MP bars, balance and equilibrium, mode, idle time and a
+warning after 15 minutes without game output, pending proposals), game text with prompt lines folded away,
+agent proposals, and the event log. Keys: type a game command and Enter; select a proposal and Ctrl+Y / Ctrl+N
+(or `/y <id>`, `/n <id>`); F2 sends a password masked; Ctrl+Q quits. It is a client of the daemon: quitting it
+leaves the session running.
+
 ## Playing from your phone (Remote Control relay)
 
 `harness/adapters/claude-code/relay.ps1` starts a Haiku Claude Code session with Remote Control, on your

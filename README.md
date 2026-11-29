@@ -64,6 +64,14 @@ flowchart LR
 
 The daemon holds the telnetlib3 connection (ANSI stripped, prompts detected), merges GMCP (`Room.Info`, `Char.Vitals`, ...) and exposes a local control port on 127.0.0.1 with random tokens. The human uses the `mud` CLI; the agent only gets the seven tools `mud_help, mud_state, mud_read, mud_act, mud_map, mud_go, mud_pending` through `mudderd-mcp`. Details: [docs/architecture.md](docs/architecture.md).
 
+## The co-pilot: `mud tui`
+
+One terminal window for the human side: a status bar from GMCP (room, exits, HP/MP, balance, idle time), the
+game text with the repeating prompt folded away, the agent's proposals with Ctrl+Y / Ctrl+N, the event log, and a
+masked password prompt (F2). Install the extra: `pip install "mudderd[tui]"` (checkout: `uv sync --extra tui`).
+
+![mud tui: status bar, game text, two agent proposals waiting, event log](docs/tui.png)
+
 ## What it looks like
 
 A real session against the built-in test world, as `mud monitor --level actions` shows it (live, or replayed
@@ -121,7 +129,7 @@ Even advise mode is not explicitly allowed by their rules: ask Achaea staff befo
 <details>
 <summary>All commands</summary>
 
-CLI: `mud help|version|start|stop|status|read|wait|state|act|map|go|pending|monitor|stats|doctor|canary|capabilities|send|approve|reject|watch`; `--json` for machine output, `--name` for parallel sessions.
+CLI: `mud help|version|tui|start|stop|status|read|wait|state|act|map|go|pending|monitor|stats|doctor|canary|capabilities|send|approve|reject|watch`; `--json` for machine output, `--name` for parallel sessions.
 
 `mud send --secret` prompts without echo and masks the line in logs, so passwords never reach the agent.
 Logs: `~/.mudder/<name>.log` (text and GMCP, timestamped). `mud monitor --level summary|actions|full|debug` shows agent activity; `mud stats` gives counters.
