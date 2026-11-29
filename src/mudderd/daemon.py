@@ -13,7 +13,6 @@ import json
 import os
 import secrets
 import time
-from pathlib import Path
 from typing import Any
 
 from .mapper import SAFE_EXIT, Mapper, db_path

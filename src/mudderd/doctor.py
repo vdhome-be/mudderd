@@ -6,7 +6,6 @@ Each check returns status ok / warn / fail, a detail, and (when not ok) the next
 from __future__ import annotations
 
 import importlib.metadata as md
-import json
 import os
 import shutil
 import socket
@@ -14,7 +13,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .control import NoSession, call
+from .control import call
 from .mapper import Mapper
 from .paths import home
 

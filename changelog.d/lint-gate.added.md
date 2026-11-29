@@ -1,0 +1,1 @@
+- CI runs ruff; any lint warning fails the build.

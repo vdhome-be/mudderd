@@ -34,7 +34,7 @@ async def test_gmcp_state_and_move(mud):
     await s.read(0, wait=3)
     seq = await s.send("tester")
     await s.read(seq, wait=3)
-    assert any(l.startswith("GMCP Core.Supports.Set") for l in log), log
+    assert any(line.startswith("GMCP Core.Supports.Set") for line in log), log
     assert s.summary()["room"]["name"] == "Village Square"
     seq = await s.send("north")
     r = await s.read(seq, wait=3)
