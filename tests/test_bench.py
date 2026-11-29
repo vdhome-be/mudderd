@@ -47,3 +47,13 @@ def test_scripted_agent_that_does_nothing_fails():
     rep = bench.run(bench.load_scenario("rat-fakemud"), bench.scripted_chat(BAD), "scripted")
     assert not rep["passed"] and rep["score"] != "3/3"
     assert "FAILED" in bench.markdown(rep)
+
+
+def test_aggregate_runs():
+    a = {"scenario": "s", "model": "m", "passed": True, "steps": 4, "failed_commands": 0, "refused_or_errored": 0,
+         "seconds": 10, "checks": [{"check": "x", "ok": True}, {"check": "y", "ok": True}]}
+    b = {**a, "passed": False, "steps": 8, "failed_commands": 2, "checks": [{"check": "x", "ok": True}, {"check": "y", "ok": False}]}
+    agg = bench.aggregate([a, b])
+    assert agg["passed_runs"] == 1 and agg["runs"] == 2 and agg["mean_steps"] == 6.0
+    assert [c["ok_runs"] for c in agg["checks"]] == [2, 1]
+    assert "1/2 runs passed" in bench.markdown_runs(agg)

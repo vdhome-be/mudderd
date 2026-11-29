@@ -198,6 +198,29 @@ def run(scenario: dict[str, Any], chat: Callable[[dict[str, Any]], dict[str, Any
                 os.environ[k] = v
 
 
+def aggregate(reports: list[dict[str, Any]]) -> dict[str, Any]:
+    """Several runs of one scenario and model: pass rate, per-check pass counts, mean cost."""
+    n = len(reports)
+    names = [c["check"] for c in reports[0]["checks"]]
+    mean = lambda k: round(sum(float(r.get(k) or 0) for r in reports) / n, 1)  # noqa: E731
+    return {
+        "scenario": reports[0]["scenario"], "model": reports[0]["model"], "runs": n,
+        "passed_runs": sum(r["passed"] for r in reports),
+        "checks": [{"check": c, "ok_runs": sum(r["checks"][i]["ok"] for r in reports)} for i, c in enumerate(names)],
+        "mean_steps": mean("steps"), "mean_failed_commands": mean("failed_commands"),
+        "mean_refused_or_errored": mean("refused_or_errored"), "mean_seconds": mean("seconds"),
+    }
+
+
+def markdown_runs(agg: dict[str, Any]) -> str:
+    n = agg["runs"]
+    rows = "\n".join(f"| {c['check']} | {c['ok_runs']}/{n} |" for c in agg["checks"])
+    return (f"## {agg['scenario']} with {agg['model']}: {agg['passed_runs']}/{n} runs passed\n\n"
+            f"| check | passed in |\n|---|---|\n{rows}\n\n"
+            f"mean per run: steps {agg['mean_steps']}, failed commands {agg['mean_failed_commands']}, "
+            f"refused or errored {agg['mean_refused_or_errored']}, {agg['mean_seconds']} s\n")
+
+
 def markdown(report: dict[str, Any]) -> str:
     rows = "\n".join(f"| {c['check']} | {'pass' if c['ok'] else 'FAIL'} |" for c in report["checks"])
     return (f"## {report['scenario']} with {report['model']}: {'PASSED' if report['passed'] else 'FAILED'} "

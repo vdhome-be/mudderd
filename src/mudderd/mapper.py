@@ -14,6 +14,9 @@ from collections import deque
 from pathlib import Path
 from typing import Any
 
+DIRECTION_ALIASES = {"north": "n", "south": "s", "east": "e", "west": "w", "northeast": "ne", "northwest": "nw",
+                     "southeast": "se", "southwest": "sw", "up": "u", "down": "d", "in": "in", "out": "out"}
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS rooms (
     num INTEGER PRIMARY KEY,
@@ -178,11 +181,18 @@ class Mapper:
         return steps[::-1]
 
     def route(self, start: int, target: str | int) -> dict[str, Any]:
-        """Path from start to a room num, a name substring, or 'unexplored' (nearest unvisited)."""
+        """Path from start to: an exit of this room (one step), a room num, a room name (exact first, then a
+        substring of 3+ characters), or 'unexplored' (nearest unvisited)."""
         prev = self.bfs(start)
         order = list(prev)  # BFS order = nearest first
         t = str(target).strip()
         goal: int | None = None
+        exits = dict(self._neighbours(start))
+        step = t.casefold()
+        step = step if step in exits else DIRECTION_ALIASES.get(step, step)
+        if step in exits:  # a direction: agents naturally say mud_go("s")
+            dst = exits[step]
+            return {"to": self.room(dst) if dst is not None else {"num": None, "name": None}, "steps": [step]}
         if t.lstrip("#").isascii() and t.lstrip("#").isdigit():
             goal = int(t.lstrip("#"))
             if goal not in prev:
@@ -192,8 +202,11 @@ class Mapper:
             if goal is None:
                 return {"error": "no unexplored room reachable; every known exit leads somewhere visited"}
         else:
-            # instr, not LIKE: '%' and '_' in a target must be literal
-            rows = self.db.execute("SELECT num FROM rooms WHERE instr(lower(name), lower(?)) > 0", (t,)).fetchall()
+            # exact name first; a substring only from 3 characters ("s" must not match "Forest Edge")
+            rows = self.db.execute("SELECT num FROM rooms WHERE lower(name) = lower(?)", (t,)).fetchall()
+            if not rows and len(t) >= 3:
+                # instr, not LIKE: '%' and '_' in a target must be literal
+                rows = self.db.execute("SELECT num FROM rooms WHERE instr(lower(name), lower(?)) > 0", (t,)).fetchall()
             matches = [n for n in order if (n,) in rows]
             if not matches:
                 known = [r[0] for r in rows]
