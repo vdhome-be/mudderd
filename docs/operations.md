@@ -17,6 +17,20 @@ uv run mud watch                    # live view; y / n approves agent proposals
 uv run mud stop
 ```
 
+## Playing from your phone (Remote Control relay)
+
+`harness/adapters/claude-code/relay.ps1` starts a Haiku Claude Code session with Remote Control, on your
+claude.ai subscription (it clears ANTHROPIC_API_KEY for its own process). In the Claude app or on claude.ai,
+open the `mudder-relay` session and type game commands: the relay sends them verbatim with your human token
+and shows the reply plus a status line. `y <id>` / `n <id>` approve or reject agent proposals, `?` shows state,
+`more` shows further output. Its only tools are six exact `uv run mud --json` commands (send, read, state,
+pending, approve, reject); everything else is denied without a prompt. It never invents commands, so every
+action is still typed by you: keep it that way on games with rules about automation.
+
+1. Start and log in to a session on your computer (`mud start`, `mud send --secret`).
+2. `./harness/adapters/claude-code/relay.ps1` in a new terminal.
+3. Claude app: Code, then the `mudder-relay` session.
+
 ## Monitoring the agent
 
 Every op from any adapter (agent or human), its outcome, room changes and health changes become events,

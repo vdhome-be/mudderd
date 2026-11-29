@@ -107,6 +107,8 @@ Same seven tools everywhere: mud_help, mud_state, mud_read, mud_act, mud_map, mu
 - Any OpenAI-compatible endpoint (Ollama, vLLM, LM Studio, OpenAI):
   uv run python -m mudderd.brain --base-url http://localhost:11434/v1 --model qwen3.5:4b "go to the Old Well"
 - Shell-only agents: `uv run mud --json <agent command>` (see `uv run mud help agent`)
+- Play from your phone: harness/adapters/claude-code/relay.ps1 starts a Haiku relay on Remote Control that
+  forwards what you type, verbatim, and shows the reply (it never invents commands)
 System prompt for all of them: harness/player.md. Details: harness/README.md."""),
     "agent": ("If YOU are an LLM agent playing through the CLI", """\
 Use only agent commands, always with --json, from the repo root:
