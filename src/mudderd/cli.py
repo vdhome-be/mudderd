@@ -255,6 +255,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("reject", help="reject proposals (human)")
     p.add_argument("id", nargs="?")
     sub.add_parser("watch", help="human console with approvals")
+    sub.add_parser("tui", help="terminal co-pilot: status bar, game, proposals, events (needs the tui extra)")
     p = sub.add_parser("doctor", help="diagnose install, sessions, maps; --fix applies safe self-heals")
     p.add_argument("--fix", action="store_true")
     sub.add_parser("canary", help="end-to-end self-test in a sandbox (exit 0 = healthy)")
@@ -300,6 +301,13 @@ def main(argv: list[str] | None = None) -> None:
         if a.cmd == "start":
             _require_human()
             return cmd_start(a)
+        if a.cmd == "tui":
+            _require_human()
+            try:
+                from . import tui
+            except ImportError:
+                sys.exit("mud tui needs the tui extra: pip install \"mudderd[tui]\" (checkout: uv sync --extra tui)")
+            return tui.run(a.name)
         if a.cmd == "watch":
             return cmd_watch(a)
         if a.cmd == "version":

@@ -46,6 +46,7 @@ EXAMPLES: dict[str, list[str]] = {
     "approve": ["uv run mud approve 3"],
     "reject": ["uv run mud reject", "uv run mud reject 3"],
     "watch": ["uv run mud watch      # live game + proposals; type y <id> / n <id>"],
+    "tui": ["uv run mud tui        # co-pilot: status bar, game, proposals (Ctrl+Y / Ctrl+N), events; F2 password"],
     "monitor": ["uv run mud monitor --level summary", "uv run mud monitor --level actions",
                 "uv run mud monitor --level full --once --backlog 30",
                 "uv run mud monitor --file ~/.mudder/default.events.jsonl --level actions"],
