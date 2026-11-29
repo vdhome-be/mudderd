@@ -1,1 +1,0 @@
-- The test world's generated credentials are written owner-only.
