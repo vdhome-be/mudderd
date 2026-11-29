@@ -5,6 +5,12 @@ are folded in by `python tools/changelog.py release X.Y.Z` (Keep a Changelog sec
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-29
+
+### Fixed
+- 0.1.1 was tagged but not released either: the SLSA generator's own internal actions were not on the allowed
+  list yet. 0.1.2 is the first published release; its code is the 0.1.0 code.
+
 ## [0.1.1] - 2026-11-29
 
 ### Fixed
