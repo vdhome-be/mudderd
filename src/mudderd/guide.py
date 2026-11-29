@@ -147,6 +147,9 @@ never logs in again by itself); a walk that lands somewhere unexpected corrects 
   uv run mud go unexplored        walk to the nearest unvisited room
   uv run mud go "Village Square"  walk by name (or room number)
 In advise mode a route is one proposal; approving it walks every step with checks.
+Failed commands are remembered per room in the same database: the game's failure reply ("Huh?", "You cannot go
+that way", ...) is recorded, `mud state` lists them as failed_here, an agent gets a warning on the second try
+and a refusal on the third. A command that later works is forgotten.
 Maps live in ~/.mudder/maps/<host>_<port>.sqlite and persist across sessions, so rooms seen in an earlier
 session already count as visited. Fresh map: `mud stop`, delete that file, start again.
 The game keeps its own state too (on Evennia the character keeps kills and position between sessions)."""),

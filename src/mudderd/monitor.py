@@ -181,6 +181,8 @@ def render_event(ev: dict[str, Any], safe: Any = str) -> str:
         return safe(f"{ts}       enter {ev['what']} [#{d.get('num')}]")
     if ev["kind"] == "vitals":
         return safe(f"{ts}       {ev['what']}")
+    if ev["kind"] == "failure":
+        return safe(f"{ts}       failed: {ev['what']} (x{d.get('count')}): {d.get('said')}")
     return safe(f"{ts} {who} {ev['kind']} {ev['what']} {json.dumps(d) if d else ''}".rstrip())
 
 

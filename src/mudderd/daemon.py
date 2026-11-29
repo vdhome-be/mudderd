@@ -18,6 +18,7 @@ from typing import Any
 from .mapper import SAFE_EXIT, Mapper, db_path
 from .paths import atomic_write_json, home, log_path, session_file
 from . import __version__
+from .failures import REFUSE_AFTER, FailureMemory, failure_line
 from .guard import Guard
 from .monitor import EventLog
 from .paths import events_path, lock_path
@@ -62,6 +63,7 @@ class Hub:
         self.events = EventLog(self, path=None)
         session.gmcp_listeners.append(self.events.on_gmcp)
         self.guard = Guard(session)
+        self.failures = FailureMemory(mapper.db) if mapper is not None else None
         session.gmcp_listeners.append(self.guard.observe_gmcp)
         session.line_listeners.append(self.guard.observe_text)
 
@@ -83,6 +85,10 @@ class Hub:
             st.update(mode=self.mode, pending=len(self.pending), notice=UNTRUSTED_NOTE)
             if self.reconnect:
                 st["reconnect"] = self.reconnect_info
+            if self.failures is not None:
+                here = self.failures.here(self._here())
+                if here:
+                    st["failed_here"] = here
             if req.get("full"):
                 st["gmcp"] = clip(s.gmcp, depth=4, items=50, strlen=500)
             return st
@@ -101,6 +107,8 @@ class Hub:
             return self.events.stats()
         if op == "send":  # human
             seq = await s.send(str(req["cmd"]), secret=bool(req.get("secret")))
+            if not req.get("secret"):
+                self._watch_outcome(str(req["cmd"]), seq)
             return {"sent": True, "seq": seq}
         if op == "approve":  # human
             return await self._approve(req.get("id"))
@@ -194,6 +202,13 @@ class Hub:
         if (why := self.guard.refuse(cmd)) is not None:  # model-independent guards (guard.py)
             self.guard.blocked += 1
             return {"error": why}
+        known = self.failures.count(self._here(), cmd) if self.failures is not None else 0
+        if known >= REFUSE_AFTER:
+            said = self.failures.last_text(self._here(), cmd)
+            return {"error": f"'{cmd}' already failed {known} times in this room (the game said: {said!r}). "
+                             "Try something else; mud_state lists what failed here."}
+        warning = ({"warning": f"'{cmd}' failed here before (the game said: "
+                               f"{self.failures.last_text(self._here(), cmd)!r})."} if known else {})
         gate = self.guard.needs_human(cmd)
         if self.mode == "advise" or gate is not None:
             if len(self.pending) >= MAX_PENDING:
@@ -206,6 +221,7 @@ class Hub:
                 "proposed": True,
                 "id": pid,
                 "note": gate or "advise mode: a human must approve this in `mud watch`. Read output later to see if it ran.",
+                **warning,
             }
         async with self._rate_lock:  # serialise: parallel calls must not slip past the limit
             now = time.monotonic()
@@ -216,7 +232,28 @@ class Hub:
                 await asyncio.sleep(AGENT_MIN_INTERVAL - (now - self._agent_times[-1]))
             self._agent_times.append(time.monotonic())
             seq = await self.session.send(cmd)
-        return {"sent": True, "seq": seq}
+        self._watch_outcome(cmd, seq)
+        return {"sent": True, "seq": seq, **warning}
+
+    # -- failed-action memory ------------------------------------------------
+    def _watch_outcome(self, cmd: str, seq: int) -> None:
+        """After a command goes out, read the first lines of the answer and remember a failure."""
+        if self.failures is not None:
+            asyncio.get_running_loop().create_task(self._outcome(cmd, seq, self._here()))
+
+    async def _outcome(self, cmd: str, seq: int, room: int | None) -> None:
+        if room is None:
+            return
+        r = await self.session.read(seq, wait=2.0, limit=20)
+        lines = [ln["text"] for ln in r["lines"] if ln["kind"] == "out" and ln["text"].strip()]
+        if not lines:
+            return
+        said = failure_line(lines)
+        if said is not None:
+            n = self.failures.record(room, cmd, said)
+            self.events.emit("failure", cmd, {"room": room, "count": n, "said": said})
+        elif self.failures.count(room, cmd):
+            self.failures.forget(room, cmd)  # it worked this time
 
     def _here(self) -> int | None:
         info = self.session.gmcp.get("Room.Info") or {}
@@ -308,6 +345,7 @@ class Hub:
                                  f"you are in {self._here()}. The agent must propose it again."}
             return {"id": key, **(await self._walk(item["steps"]))}
         seq = await self.session.send(item["cmd"])
+        self._watch_outcome(item["cmd"], seq)
         return {"sent": True, "id": key, "cmd": item["cmd"], "seq": seq}
 
 
