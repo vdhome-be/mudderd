@@ -1,6 +1,6 @@
 [project]
 name = "mudderd"
-version = "0.1.1"
+version = "0.1.2"
 description = "Agent harness for MUDs: telnet + GMCP session daemon, CLI and MCP tools"
 readme = "README.md"
 license = "EUPL-1.2"
