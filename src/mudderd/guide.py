@@ -20,7 +20,7 @@ REPO = (ROOT / "pyproject.toml").is_file() and (ROOT / "harness").is_dir() and (
 NOT_REPO_NOTE = "not running from a clone of the repository: the checks of repository files were skipped"
 
 INTRO = f"""mudderd {__version__}: let an LLM agent (any vendor) or a human play a text MUD, with a human able to watch,
-approve and monitor. Everything runs from this repo with `uv run mud ...`.
+approve and monitor. Installed: run `mud ...`; from a source checkout: `uv run mud ...`.
 
   uv run mud help              this overview and the topic list
   uv run mud help next         look at what is running and say what to do next

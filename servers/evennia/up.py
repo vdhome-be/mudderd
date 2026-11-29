@@ -33,9 +33,12 @@ def creds() -> dict:
     if not CREDS.exists():
         d = {"superuser": "admin", "superuser_password": secrets.token_urlsafe(18),
              "player": "tester", "player_password": secrets.token_urlsafe(18)}
+        # Local test-world accounts only (127.0.0.1, gitignored): never real credentials. Owner-only file.
         CREDS.write_text(json.dumps(d), encoding="utf-8")
+        os.chmod(CREDS, 0o600)
     d = json.loads(CREDS.read_text(encoding="utf-8"))
     LOGIN.write_text(f"connect {d['player']} {d['player_password']}\n", encoding="utf-8")
+    os.chmod(LOGIN, 0o600)
     return d
 
 

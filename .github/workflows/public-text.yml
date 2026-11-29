@@ -33,11 +33,9 @@ jobs:
     name: Public text check
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # Read-only: this job fetches pull-request commits as data (never executes them), so it holds no write token.
     permissions:
       contents: read
-      issues: write
-      pull-requests: write
-      discussions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,8 +71,20 @@ jobs:
         run: |
           git fetch --no-tags origin "refs/pull/$PR/head"
           python tools/public_text_check.py --flags-ok --strict --range "$BASE..$HEAD"
+
+  label:
+    name: Label for a maintainer
+    needs: check
+    if: always() && needs.check.result == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Write access to labels only; no checkout, no pull-request code.
+    permissions:
+      issues: write
+      pull-requests: write
+      discussions: write
+    steps:
       - name: Label for a maintainer
-        if: always() && (steps.text.outcome == 'failure' || steps.diff.outcome == 'failure')
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
