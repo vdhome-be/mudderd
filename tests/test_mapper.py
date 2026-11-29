@@ -67,3 +67,17 @@ async def test_advise_go_is_one_proposal(tmp_path):
     finally:
         await s.close()
         srv.close()
+
+
+def test_route_short_targets_and_directions(tmp_path):
+    """Regression (bench 2026-11-29): mud_go("s") in "Forest Edge" matched the room's own name and 'arrived'."""
+    m = Mapper(tmp_path / "m.sqlite")
+    m.observe(room(1, "Village Square", {"n": 2}))
+    m.observe(room(2, "Forest Edge", {"s": 1, "e": 3}))
+    assert m.route(2, "s")["steps"] == ["s"] and m.route(2, "s")["to"]["name"] == "Village Square"
+    assert m.route(2, "South")["steps"] == ["s"]  # full direction word
+    assert m.route(2, "e")["steps"] == ["e"]  # an exit to an unvisited room is still one step
+    assert "error" in m.route(2, "w")  # not an exit, too short for a name match
+    assert "error" in m.route(2, "ge")  # 2 characters: no substring match
+    assert m.route(2, "village")["steps"] == ["s"]  # substring of 3+ still works
+    assert m.route(2, "forest edge")["steps"] == []  # exact name of the current room: already here

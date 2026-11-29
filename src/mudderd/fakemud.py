@@ -53,6 +53,8 @@ class Conn:
             self.send_room()
         elif line in ("look", "l"):
             self.send_room()
+        elif line in ("help", "commands", "?"):
+            self.text("Commands: look, n, s, e, w, kill <target>, quit.\n")
         elif line in DIRS:
             to = ROOMS[self.room]["exits"].get(DIRS[line])
             if to is None:

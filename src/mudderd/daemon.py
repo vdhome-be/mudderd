@@ -280,7 +280,7 @@ class Hub:
             return r
         steps = r["steps"]
         if not steps:
-            return {"arrived": True, "room": r["to"], "steps": []}
+            return {"arrived": True, "room": r["to"], "steps": [], "note": "already here: nothing to walk"}
         if self.mode == "advise":
             if len(self.pending) >= MAX_PENDING:
                 return {"error": f"{MAX_PENDING} proposals already waiting; wait for the human before proposing more."}
