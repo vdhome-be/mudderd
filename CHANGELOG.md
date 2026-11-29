@@ -5,6 +5,13 @@ are folded in by `python tools/changelog.py release X.Y.Z` (Keep a Changelog sec
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-29
+
+### Fixed
+- 0.1.0 was tagged but never released: the release workflow could not start because the SLSA provenance
+  generator was not on the organisation's list of allowed workflows. 0.1.1 is the first release; its code is the
+  0.1.0 code.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added
