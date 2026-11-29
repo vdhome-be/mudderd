@@ -1,0 +1,4 @@
+# The key that signs Mudder's release tags ; its private half is held by the maintainers.
+# Fingerprint SHA256:fC97UQtvvfhIXzN/XgE+jOtA2SMsFmfD0dCjnYttuis, created 2026-11-29. Verify a tag:
+#   git -c gpg.ssh.allowedSignersFile=mudder.allowed_signers tag -v vX.Y.Z
+mudder-releases namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILcj/W3p7vapZigtqa0tCKkQnPWiXXXSbGqMxLrdqjlx

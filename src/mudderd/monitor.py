@@ -115,7 +115,9 @@ class EventLog:
         if key == "Char.Vitals" and isinstance(data, dict):
             hp = data.get("hp")
             if hp is not None and hp != self._last_hp:
-                self.emit("vitals", f"hp {hp}/{data.get('maxhp', '?')}", {"hp": hp, "was": self._last_hp})
+                merged = self.hub.session.gmcp.get("Char.Vitals") or {}  # a partial update may omit maxhp
+                maxhp = data.get("maxhp") or (merged.get("maxhp") if isinstance(merged, dict) else None) or "?"
+                self.emit("vitals", f"hp {hp}/{maxhp}", {"hp": hp, "was": self._last_hp})
                 self._last_hp = hp
             return
         self.emit("gmcp", _short(key, 60), {})
