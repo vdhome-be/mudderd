@@ -1,0 +1,50 @@
+[project]
+name = "mudderd"
+version = "0.1.0"
+description = "Agent harness for MUDs: telnet + GMCP session daemon, CLI and MCP tools"
+readme = "README.md"
+license = "EUPL-1.2"
+license-files = ["LICENSE", "NOTICE"]
+keywords = ["mud", "telnet", "gmcp", "llm", "agent", "mcp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment :: Multi-User Dungeons (MUD)",
+]
+authors = [
+    { name = "VDHome" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=2.3",
+    "telnetlib3>=5.0.3",
+]
+
+[project.urls]
+Homepage = "https://github.com/vdhome-be/mudderd"
+Repository = "https://github.com/vdhome-be/mudderd"
+Issues = "https://github.com/vdhome-be/mudderd/issues"
+Changelog = "https://github.com/vdhome-be/mudderd/blob/main/CHANGELOG.md"
+
+[project.scripts]
+mud = "mudderd.cli:main"
+mudderd-mcp = "mudderd.mcp_server:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.24",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

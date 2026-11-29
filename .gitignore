@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+*.local.json
+.tmp-mudderd/
+.pytest_cache/
+build/
+.hypothesis/

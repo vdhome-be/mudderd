@@ -1,0 +1,9 @@
+Mudder
+Copyright 2026 VDHome, the steward of Mudder.
+
+Licensed under the European Union Public Licence, version 1.2 or later (EUPL-1.2); see LICENSE.
+
+Third-party material, with its own licence (texts in LICENSES/, assignments in REUSE.toml):
+- servers/evennia/testgame: the Evennia game template, BSD-3-Clause, Copyright 2012- Griatch, Gregory Taylor.
+- CODE_OF_CONDUCT.md: the Contributor Covenant, CC-BY-4.0.
+- .github/PULL_REQUEST_TEMPLATE.md: adapted from Warpgate's template, Apache-2.0.

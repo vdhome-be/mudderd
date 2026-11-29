@@ -1,0 +1,7 @@
+Mudder brand files (brand/): the name, the horse mark, the wordmark and lockups.
+
+Copyright 2026 VDHome. All rights reserved, except as TRADEMARK.md allows: the mark may be used, unmodified,
+to point to this project. The brand files are not covered by the EUPL-1.2 that licenses the software.
+
+The wordmark is set in Space Grotesk and JetBrains Mono (SIL Open Font License 1.1) and outlined to paths; the
+font files themselves are not distributed in this repository.

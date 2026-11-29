@@ -1,0 +1,10 @@
+# Weekly updates as pull requests that CI checks.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    groups: {ci-tools: {patterns: ["*"]}}
+  - package-ecosystem: uv
+    directory: /
+    schedule: {interval: weekly}

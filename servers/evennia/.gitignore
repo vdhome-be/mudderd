@@ -1,0 +1,9 @@
+.venv/
+.local-credentials.json
+.login
+testgame/server/logs/
+testgame/server/*.db3
+testgame/server/*.pid
+testgame/server/conf/secret_settings.py
+__pycache__/
+.pod-shared/

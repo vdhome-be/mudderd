@@ -1,0 +1,23 @@
+# Project values used to render and check the repository files.
+kit: 1
+profile: product          # product | spec | site | org-profile | personal
+values:
+  Name: Mudder
+  NAME: MUDDER
+  org: vdhome-be
+  repo: mudderd
+  licence: EUPL-1.2
+  contribution_terms: "Outside contributions are accepted under the contributor licence agreement in CLA.md once it is in force."
+  maintainer: vdhome-dev
+  since: "2026-11"
+  year: "2026"
+  gate_command: "uv run pytest -q && uv run mud help --audit && uv run mud canary"
+  supported_line: "0.1.x"
+  status_line: "Early: for local test worlds and supervised play, not yet for production use."
+  next_milestone: "0.1.0"
+  components: "core (daemon, protocol, guard), CLI and help, adapters, test world, CI and docs"
+  one_sentence: "The supervised link between AI agents and live text worlds (MUDs): any LLM plays, you hold the reins."
+  badges: ""
+  why_hint: ""
+  hook_setup: "git config core.hooksPath .githooks"
+  trademark_status: " (not a registered trademark)"

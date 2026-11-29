@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mudder": {
+      "command": "uv",
+      "args": ["run", "--project", "${MUDDER_PROJECT:-.}", "mudderd-mcp"]
+    }
+  }
+}

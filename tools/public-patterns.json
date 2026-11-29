@@ -1,0 +1,13 @@
+{
+  "review_flags": [
+    "(?i)red[- ]?team",
+    "(?i)exploit\\b",
+    "(?i)residual risk",
+    "(?i)\\bCVE-[0-9]"
+  ],
+  "hard_fail": [
+    "C:\\\\Users\\\\",
+    "/home/[a-z]",
+    "(?i)\\b[a-z]:/users/"
+  ]
+}
