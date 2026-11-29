@@ -11,6 +11,7 @@ Mudder is a model-agnostic command-line bridge that lets an LLM agent play a tex
 
 [![CI](https://github.com/vdhome-be/mudderd/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vdhome-be/mudderd/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/vdhome-be/mudderd/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/vdhome-be/mudderd/actions/workflows/codeql.yml)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17303/badge)](https://www.bestpractices.dev/projects/17303)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/vdhome-be/mudderd/badge)](https://scorecard.dev/viewer/?uri=github.com/vdhome-be/mudderd)
 [![PyPI](https://img.shields.io/pypi/v/mudderd)](https://pypi.org/project/mudderd/)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
