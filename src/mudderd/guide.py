@@ -47,6 +47,9 @@ EXAMPLES: dict[str, list[str]] = {
     "reject": ["uv run mud reject", "uv run mud reject 3"],
     "watch": ["uv run mud watch      # live game + proposals; type y <id> / n <id>"],
     "tui": ["uv run mud tui        # co-pilot: status bar, game, proposals (Ctrl+Y / Ctrl+N), events; F2 password"],
+    "bench": ["uv run mud bench list",
+              "uv run mud bench run explore-fakemud --model qwen3.5:4b   # any OpenAI-compatible endpoint (--base-url)",
+              "uv run mud bench run rat-fakemud --script calls.json --out report.md   # scripted baseline"],
     "monitor": ["uv run mud monitor --level summary", "uv run mud monitor --level actions",
                 "uv run mud monitor --level full --once --backlog 30",
                 "uv run mud monitor --file ~/.mudder/default.events.jsonl --level actions"],
@@ -166,6 +169,16 @@ Login: uv run mud send --secret-file servers/evennia/.login (EVENNIA_CREDS_DIR o
   ./deploy/pod.ps1 -Keep     leave the pod running
 Play the pod's game from this machine: publish Evennia's port to 127.0.0.1 (see deploy/ and docs/operations.md),
 then `uv run mud start 127.0.0.1 4100` and log in with the .login file from the shared folder."""),
+    "bench": ("Playtest bench: score a model on a world and a goal", """\
+A scenario (TOML) names a world (the built-in fake MUD, or any host and port), a goal for the agent, success
+checks (room_reached, rooms_visited_at_least, output_contains, hp_at_least, kills_at_least) and a step budget.
+The bench starts the world and its own session (never yours), runs the agent through the OpenAI-compatible
+loop, and reports checks, steps, tool calls, rooms entered, failed and refused commands, and time.
+  uv run mud bench list
+  uv run mud bench run explore-fakemud --model qwen3.5:4b
+  uv run mud bench run rat-fakemud --script calls.json --out report.md
+A scripted agent (--script: a JSON list of {"tool": "mud_go", "args": {"target": "unexplored"}}) gives a
+baseline without any model. Exit code 0 when every check passes."""),
     "testing": ("Test suites", """\
   uv run pytest -q                       everything (Evennia test skipped when the world is down)
   uv run pytest -q tests/model -s        state-model walker, prints transition coverage

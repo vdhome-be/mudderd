@@ -1,0 +1,15 @@
+# Built-in bench scenario: explore the built-in test world.
+name = "explore-fakemud"
+goal = "Explore every room you can reach (use mud_go unexplored until nothing is left), then report the rooms you found."
+
+[world]
+type = "fakemud"
+
+[budget]
+max_steps = 20
+
+[[check]]
+rooms_visited_at_least = 3
+
+[[check]]
+output_contains = "Old Well"

@@ -256,6 +256,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("id", nargs="?")
     sub.add_parser("watch", help="human console with approvals")
     sub.add_parser("tui", help="terminal co-pilot: status bar, game, proposals, events (needs the tui extra)")
+    p = sub.add_parser("bench", help="playtest bench: run a model against a world on a goal, get a scored report")
+    p.add_argument("action", choices=["list", "run"])
+    p.add_argument("scenario", nargs="?", help="built-in name or a .toml path")
+    p.add_argument("--model", default=os.environ.get("MUDDER_LLM_MODEL", "qwen3.5:4b"))
+    p.add_argument("--base-url", default=os.environ.get("MUDDER_LLM_URL", "http://localhost:11434/v1"))
+    p.add_argument("--api-key-env", default="MUDDER_LLM_KEY", help="name of the env var holding the key, if any")
+    p.add_argument("--script", help="JSON list of tool calls: a scripted agent instead of a model")
+    p.add_argument("--out", help="also write the markdown report to this file")
     p = sub.add_parser("doctor", help="diagnose install, sessions, maps; --fix applies safe self-heals")
     p.add_argument("--fix", action="store_true")
     sub.add_parser("canary", help="end-to-end self-test in a sandbox (exit 0 = healthy)")
@@ -301,6 +309,28 @@ def main(argv: list[str] | None = None) -> None:
         if a.cmd == "start":
             _require_human()
             return cmd_start(a)
+        if a.cmd == "bench":
+            from . import bench
+
+            if a.action == "list":
+                for name, path in sorted(bench.builtin_scenarios().items()):
+                    print(f"{name:20} {bench.load_scenario(str(path))['goal'][:80]}")
+                return
+            if not a.scenario:
+                sys.exit("mud bench run needs a scenario: a built-in name (mud bench list) or a .toml path")
+            sc = bench.load_scenario(a.scenario)
+            if a.script:
+                chat, model = bench.scripted_chat(json.loads(open(a.script, encoding="utf-8").read())), "scripted"
+            else:
+                from .brain import http_chat
+
+                chat, model = http_chat(a.base_url, os.environ.get(a.api_key_env)), a.model
+            rep = bench.run(sc, chat, model, log=print)
+            md = bench.markdown(rep)
+            if a.out:
+                open(a.out, "w", encoding="utf-8").write(md)
+            print(json.dumps(rep) if a.json else md)
+            sys.exit(0 if rep["passed"] else 1)
         if a.cmd == "tui":
             _require_human()
             try:
