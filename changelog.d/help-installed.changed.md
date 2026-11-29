@@ -1,1 +1,0 @@
-- `mud help` tells installed users to run `mud`; `uv run mud` is for source checkouts.

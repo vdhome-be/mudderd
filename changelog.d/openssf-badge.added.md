@@ -1,1 +1,0 @@
-- The README shows the OpenSSF Best Practices badge (passing).
