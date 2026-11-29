@@ -1,0 +1,19 @@
+# Bench scenario for the local Evennia test world (start it first: cd servers/evennia; uv run python up.py).
+name = "boar-evennia"
+goal = "From Limbo, go to the village, find and kill the boar in the forest, rest to full health, then report kills and HP."
+
+[world]
+type = "host"
+host = "127.0.0.1"
+port = 4100
+login_file = "servers/evennia/.login"
+login_prompt = "connect <username>"
+
+[budget]
+max_steps = 30
+
+[[check]]
+output_contains = "You kill the boar"
+
+[[check]]
+hp_at_least = 100

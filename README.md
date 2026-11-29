@@ -129,7 +129,7 @@ Even advise mode is not explicitly allowed by their rules: ask Achaea staff befo
 <details>
 <summary>All commands</summary>
 
-CLI: `mud help|version|tui|start|stop|status|read|wait|state|act|map|go|pending|monitor|stats|doctor|canary|capabilities|send|approve|reject|watch`; `--json` for machine output, `--name` for parallel sessions.
+CLI: `mud help|version|tui|bench|start|stop|status|read|wait|state|act|map|go|pending|monitor|stats|doctor|canary|capabilities|send|approve|reject|watch`; `--json` for machine output, `--name` for parallel sessions.
 
 `mud send --secret` prompts without echo and masks the line in logs, so passwords never reach the agent.
 Logs: `~/.mudder/<name>.log` (text and GMCP, timestamped). `mud monitor --level summary|actions|full|debug` shows agent activity; `mud stats` gives counters.
