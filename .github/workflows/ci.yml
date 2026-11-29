@@ -47,3 +47,5 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
       - run: uvx --from reuse==6.3.0 --with charset-normalizer reuse lint
+      - name: Lint (warnings are errors)
+        run: uvx ruff@0.14.0 check .

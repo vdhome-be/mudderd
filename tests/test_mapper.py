@@ -1,6 +1,4 @@
-import asyncio
 
-import pytest
 
 import fakemud
 from mudderd.daemon import Hub
