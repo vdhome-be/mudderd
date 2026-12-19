@@ -11,7 +11,7 @@ Thank you for looking. This page says what every change carries and how it moves
   from a live system.
 
 ## Every change
-- Keeps the gate green: `uv run pytest -q && uv run mud help --audit && uv run mud canary`. The pre-commit hook in the hooks folder runs `mud help --audit` only (see its header to enable it).
+- Keeps the gate green: `uv run pytest -q && uv run mud help --audit && uv run mud canary && python tools/bom.py check`. The pre-commit hook in the hooks folder runs `mud help --audit` only (see its header to enable it).
 - One issue, one branch, one pull request, with `Closes #N`.
 - Adds a changelog fragment, `changelog.d/<issue>.<section>.md`, instead of editing `CHANGELOG.md`
   ([changelog.d/README.md](changelog.d/README.md)).

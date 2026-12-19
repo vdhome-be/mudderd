@@ -42,7 +42,7 @@ jobs:
           done
 
   build:
-    # Read-only token. Builds the sdist and wheel, the sums, the SBOM and the release notes.
+    # Read-only token. Builds the sdist and wheel, the SBOM, CBOM and AIBOM, the sums and the release notes.
     needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -67,17 +67,36 @@ jobs:
           fi
       - name: Build the sdist and the wheel
         run: uv build --out-dir dist
+      - name: CycloneDX SBOM of the installed wheel
+        # The generator is hash-locked (requirements-release.txt) and runs in its own venv; the product's runtime
+        # dependencies come from uv.lock into a clean venv, then the built wheel on top, and the SBOM is read from there.
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p release-files
+          uv venv "$RUNNER_TEMP/bom-tool"
+          uv pip install --python "$RUNNER_TEMP/bom-tool" --require-hashes -r requirements-release.txt
+          uv venv "$RUNNER_TEMP/product-env"
+          uv export --frozen --no-dev --no-emit-project -o "$RUNNER_TEMP/runtime.txt" > /dev/null
+          uv pip install --python "$RUNNER_TEMP/product-env" --require-hashes -r "$RUNNER_TEMP/runtime.txt"
+          uv pip install --python "$RUNNER_TEMP/product-env" --no-deps dist/*.whl
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) "$RUNNER_TEMP/bom-tool/bin/cyclonedx-py" environment \
+            "$RUNNER_TEMP/product-env/bin/python" --pyproject pyproject.toml --spec-version 1.6 --output-reproducible \
+            --output-format JSON --output-file "release-files/mudderd-${version}.sbom.cdx.json"
+      - name: CBOM and AIBOM from the inventories, then check all three
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          python3 tools/bom.py cbom --name mudderd --version "$version" --out "release-files/mudderd-${version}.cbom.cdx.json"
+          python3 tools/bom.py aibom --name mudderd --version "$version" --out "release-files/mudderd-${version}.aibom.cdx.json"
+          python3 tools/bom.py verify release-files
       - name: Sums
         id: sums
         run: |
-          mkdir release-files
-          (cd dist && sha256sum * > ../release-files/SHA256SUMS)
+          (cd dist && sha256sum *; cd ../release-files && sha256sum *.cdx.json) > SHA256SUMS
+          mv SHA256SUMS release-files/SHA256SUMS
           echo "subjects=$(base64 -w0 release-files/SHA256SUMS)" >> "$GITHUB_OUTPUT"
-      - name: CycloneDX SBOM of the locked runtime dependencies
-        run: |
-          uv export --frozen --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt" > /dev/null
-          uvx --from cyclonedx-bom==9.0.0 cyclonedx-py requirements "$RUNNER_TEMP/requirements.txt" \
-            --of JSON -o "release-files/mudderd-${GITHUB_REF_NAME}.cdx.json"
       - name: Take the release notes from CHANGELOG.md
         run: |
           version="${GITHUB_REF_NAME#v}"

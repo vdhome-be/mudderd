@@ -1,0 +1,15 @@
+# docs/crypto.toml: the crypto inventory (one [[use]] per place the code signs, verifies, exchanges keys or speaks TLS).
+# tools/crypto_check.py keeps it complete; tools/bom.py cbom turns it into the release's CBOM.
+
+exclude = ["tests/**"]
+
+[[use]]
+id = "C-01"
+use = "sign"
+where = ["tools/release_key.py"]
+algorithms = ["Ed25519"]
+note = "tools/release_key.py generates the Ed25519 key that signs release tags (git SSH signatures) and writes its public half to mudder.allowed_signers; the private key never leaves the maintainers' password manager."
+status = "classical-blocked"
+blocker = "git tag signing accepts only OpenSSH key types (Ed25519, ECDSA, RSA, security keys); there is no post-quantum signature format in git or OpenSSH to move to yet"
+agility = "mudder.allowed_signers names each accepted key; a new key type is a new line in that file, and the signing key can be rotated by a release"
+reviewed = 2026-12-19

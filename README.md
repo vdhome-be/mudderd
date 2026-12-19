@@ -150,7 +150,7 @@ Evennia GMCP round trip, the help gate and the end-to-end canary. Security model
 
 ## Verifying a release
 
-Each GitHub release attaches the wheel and sdist, a `SHA256SUMS` file, an SBOM, a Sigstore bundle and SLSA
+Each GitHub release attaches the wheel and sdist, a `SHA256SUMS` file, three CycloneDX 1.6 bills of materials (SBOM, CBOM for cryptography, AIBOM for runtime AI), a Sigstore bundle and SLSA
 provenance. Check a download with `sha256sum -c SHA256SUMS` and
 `gh attestation verify <file> --repo vdhome-be/mudderd`. PyPI releases are published from the same workflow with
 trusted publishing. The package gives the `mud` and `mudderd-mcp` commands; the harness files, test world and
