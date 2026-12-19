@@ -1,0 +1,13 @@
+# docs/ai.toml: the runtime AI inventory. tools/bom.py check keeps it complete; tools/bom.py aibom turns it into the AIBOM.
+# mudderd ships no model and no dataset. It is a harness: the operator points it at a model endpoint.
+
+exclude = ["tests/**"]
+reviewed = 2026-12-19
+
+[[service]]
+id = "S-01"
+name = "OpenAI-compatible chat completions endpoint (mudderd.brain, mud bench)"
+provider = "chosen by the operator at run time (default: a local Ollama at http://localhost:11434/v1; any OpenAI-compatible host such as vLLM, LM Studio or a hosted API)"
+endpoints = ["http://localhost:11434/v1/chat/completions", "<operator-configured base URL>/chat/completions"]
+data_sent = "the goal text, the agent tool list and the game output the agent reads (room text, prompts, the agent's own commands) go to the configured endpoint; with the default local endpoint nothing leaves the machine. With a hosted endpoint the operator's game text goes to that provider, and the API key (from an environment variable) is sent only as a Bearer header to that host; redirects are refused so it cannot be forwarded. The agent cannot send passwords: the guard refuses password commands and secrets are typed by the human only."
+where = ["src/mudderd/brain.py", "src/mudderd/bench.py"]
