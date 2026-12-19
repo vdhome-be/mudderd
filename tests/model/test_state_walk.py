@@ -29,6 +29,9 @@ GO_TARGETS = ["unexplored", "Square", "Old Well", "1", "3", "Nowhere"]
 
 COVERED: set[tuple[model.S, str]] = set()
 
+# The coverage report reads what the walks collected in this process: keep them on one xdist worker, in file order.
+pytestmark = pytest.mark.xdist_group("model-walk")
+
 
 def abstract(s: MudSession, hub: Hub) -> model.S:
     if not s.connected:
