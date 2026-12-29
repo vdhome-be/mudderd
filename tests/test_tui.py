@@ -96,8 +96,9 @@ async def test_tui_status_proposals_and_approve(session):
         await pilot.press(*"north", "enter")
         for _ in range(20):
             await pilot.pause(0.25)
-            if "Forest Edge" in str(app.query_one("#status").render()):
+            # One poll reads the game lines before the state, so the status bar can be one poll ahead: wait for both.
+            game_text = "\n".join(str(line.text) for line in app.query_one("#game").lines)
+            if "Forest Edge" in str(app.query_one("#status").render()) and "Forest Edge" in game_text:
                 break
         assert "Forest Edge" in str(app.query_one("#status").render())
-        game_text = "\n".join(str(line.text) for line in app.query_one("#game").lines)
         assert "Forest Edge" in game_text  # the room line after a newline-less prompt survives folding
