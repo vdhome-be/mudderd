@@ -1,0 +1,1 @@
+- `mud bench run --runs N`: repeat a scenario and report the pass rate, per-check pass counts and mean cost.

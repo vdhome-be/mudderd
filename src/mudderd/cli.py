@@ -264,6 +264,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--api-key-env", default="MUDDER_LLM_KEY", help="name of the env var holding the key, if any")
     p.add_argument("--script", help="JSON list of tool calls: a scripted agent instead of a model")
     p.add_argument("--out", help="also write the markdown report to this file")
+    p.add_argument("--runs", type=int, default=1, help="repeat the run N times and report a pass rate")
     p = sub.add_parser("doctor", help="diagnose install, sessions, maps; --fix applies safe self-heals")
     p.add_argument("--fix", action="store_true")
     sub.add_parser("canary", help="end-to-end self-test in a sandbox (exit 0 = healthy)")
@@ -325,12 +326,24 @@ def main(argv: list[str] | None = None) -> None:
                 from .brain import http_chat
 
                 chat, model = http_chat(a.base_url, os.environ.get(a.api_key_env)), a.model
-            rep = bench.run(sc, chat, model, log=print)
-            md = bench.markdown(rep)
+            if a.runs > 1:
+                if a.script:
+                    sys.exit("--runs needs a model: a scripted agent does the same thing every run")
+                reps = []
+                for i in range(a.runs):
+                    print(f"run {i + 1}/{a.runs}")
+                    reps.append(bench.run(sc, chat, model, log=print))
+                rep = bench.aggregate(reps)
+                md = bench.markdown_runs(rep)
+                ok = rep["passed_runs"] == rep["runs"]
+            else:
+                rep = bench.run(sc, chat, model, log=print)
+                md = bench.markdown(rep)
+                ok = rep["passed"]
             if a.out:
                 open(a.out, "w", encoding="utf-8").write(md)
             print(json.dumps(rep) if a.json else md)
-            sys.exit(0 if rep["passed"] else 1)
+            sys.exit(0 if ok else 1)
         if a.cmd == "tui":
             _require_human()
             try:
